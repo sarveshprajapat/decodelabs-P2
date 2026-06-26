@@ -1,0 +1,986 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <!-- ✅ CHECKLIST: Viewport Meta Tag -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TechSpace — Modern Developer Hub</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ============================================================
+       DESIGN TOKENS
+    ============================================================ */
+    :root {
+      --navy:      #0a1628;
+      --blue:      #2563eb;
+      --teal:      #06b6d4;
+      --slate:     #1e293b;
+      --muted:     #64748b;
+      --border:    #e2e8f0;
+      --surface:   #f8fafc;
+      --white:     #ffffff;
+
+      /* ✅ CHECKLIST: Fluid Units — clamp() typography */
+      --text-hero:  clamp(2rem,   6vw,  4rem);
+      --text-h2:    clamp(1.4rem, 3vw,  2.25rem);
+      --text-h3:    clamp(1.1rem, 2vw,  1.4rem);
+      --text-body:  clamp(0.9rem, 1.5vw, 1rem);
+
+      --radius: 12px;
+      --shadow: 0 4px 24px rgba(10,22,40,.08);
+
+      /* ✅ CHECKLIST: Accessible touch targets — min 44 × 44 px */
+      --touch: 44px;
+    }
+
+    /* ============================================================
+       RESET
+    ============================================================ */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    img  { max-width: 100%; display: block; }
+    a    { color: inherit; text-decoration: none; }
+
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: var(--text-body);
+      color: var(--slate);
+      background: var(--white);
+      line-height: 1.65;
+    }
+
+    /* ============================================================
+       ✅ CHECKLIST: MOBILE-FIRST BASE CSS (no media query needed here)
+       Everything below is the mobile base; we progressively enhance.
+    ============================================================ */
+
+    /* ── HEADER ── */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(255,255,255,.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-wrapper {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 1.25rem;
+      height: 60px;
+    }
+
+    .logo {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--navy);
+      letter-spacing: -0.03em;
+    }
+    .logo span { color: var(--blue); }
+
+    /* ✅ CHECKLIST: Hamburger / Popover Navigation — no JS needed */
+    .menu-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      min-width: var(--touch);
+      min-height: var(--touch);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 8px;
+      transition: background .2s;
+    }
+    .menu-btn:hover { background: var(--surface); }
+    .menu-btn svg { width: 24px; height: 24px; stroke: var(--navy); }
+
+    /* Desktop nav links — hidden on mobile */
+    .nav-links {
+      display: none;
+    }
+
+    /* ✅ CHECKLIST: Popover API — mobile nav drawer */
+    [popover] {
+      position: fixed;
+      inset: 0 0 0 auto;
+      width: min(280px, 85vw);
+      height: 100dvh;
+      background: var(--white);
+      border: none;
+      box-shadow: -4px 0 32px rgba(0,0,0,.18);
+      padding: 2rem 1.5rem;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      overflow-y: auto;
+    }
+    [popover]:popover-open { animation: slideIn .25s ease; }
+    @keyframes slideIn {
+      from { transform: translateX(100%); opacity: 0; }
+      to   { transform: translateX(0);   opacity: 1; }
+    }
+    [popover]::backdrop {
+      background: rgba(10,22,40,.4);
+      backdrop-filter: blur(2px);
+    }
+    .mobile-nav-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.5rem;
+    }
+    .mobile-nav-header .logo { font-size: 1.2rem; }
+    .close-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      min-width: var(--touch);
+      min-height: var(--touch);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 8px;
+    }
+    .close-btn:hover { background: var(--surface); }
+    .close-btn svg { width: 22px; height: 22px; stroke: var(--slate); }
+
+    [popover] a {
+      display: flex;
+      align-items: center;
+      min-height: var(--touch);
+      padding: 0 0.75rem;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 500;
+      color: var(--slate);
+      transition: background .18s, color .18s;
+    }
+    [popover] a:hover { background: var(--surface); color: var(--blue); }
+
+    .mobile-cta {
+      margin-top: auto;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--border);
+    }
+
+    /* ── HERO SECTION ── */
+    .hero {
+      padding: 4rem 1.25rem 3.5rem;
+      text-align: center;
+      background: linear-gradient(160deg, #f0f7ff 0%, var(--white) 60%);
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: '';
+      position: absolute;
+      top: -80px; right: -80px;
+      width: 350px; height: 350px;
+      background: radial-gradient(circle, rgba(37,99,235,.12) 0%, transparent 70%);
+      border-radius: 50%;
+    }
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: rgba(37,99,235,.08);
+      color: var(--blue);
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      padding: 0.35rem 0.85rem;
+      border-radius: 999px;
+      border: 1px solid rgba(37,99,235,.2);
+      margin-bottom: 1.25rem;
+    }
+    .hero-eyebrow::before { content: '●'; font-size: .5rem; }
+
+    .hero h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: var(--text-hero);
+      font-weight: 800;
+      color: var(--navy);
+      line-height: 1.1;
+      letter-spacing: -0.03em;
+      max-width: 16ch;
+      margin: 0 auto 1.25rem;
+    }
+    .hero h1 em {
+      font-style: normal;
+      background: linear-gradient(90deg, var(--blue), var(--teal));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero-sub {
+      max-width: 52ch;
+      margin: 0 auto 2rem;
+      color: var(--muted);
+      font-size: clamp(.9rem, 2vw, 1.05rem);
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      align-items: center;
+    }
+
+    /* ── BUTTONS ── */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      min-height: var(--touch);       /* ✅ accessible touch target */
+      padding: 0 1.5rem;
+      border-radius: 8px;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 2px solid transparent;
+      transition: transform .18s, box-shadow .18s, background .18s;
+      white-space: nowrap;
+    }
+    .btn:active { transform: scale(.97); }
+    .btn-primary {
+      background: var(--blue);
+      color: var(--white);
+    }
+    .btn-primary:hover { background: #1d4ed8; box-shadow: 0 6px 20px rgba(37,99,235,.35); }
+    .btn-outline {
+      background: transparent;
+      color: var(--slate);
+      border-color: var(--border);
+    }
+    .btn-outline:hover { border-color: var(--blue); color: var(--blue); }
+
+    /* ── STATS BAR ── */
+    .stats-bar {
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+      padding: 2.5rem 1.25rem;
+      background: var(--navy);
+      color: var(--white);
+      text-align: center;
+    }
+    .stat-item strong {
+      display: block;
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(1.8rem, 5vw, 2.75rem);
+      font-weight: 800;
+      color: var(--teal);
+      letter-spacing: -0.02em;
+    }
+    .stat-item span {
+      font-size: 0.85rem;
+      color: #94a3b8;
+      font-weight: 500;
+    }
+
+    /* ── SECTION WRAPPER ── */
+    .section {
+      padding: 3.5rem 1.25rem;
+    }
+    .section-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--blue);
+      margin-bottom: 0.6rem;
+    }
+    .section-title {
+      font-family: 'Syne', sans-serif;
+      font-size: var(--text-h2);
+      font-weight: 700;
+      color: var(--navy);
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      margin-bottom: 1rem;
+    }
+    .section-sub {
+      color: var(--muted);
+      max-width: 54ch;
+      margin-bottom: 2.5rem;
+    }
+
+    /* ── FEATURES / CARDS GRID ── */
+    /* ✅ CHECKLIST: CSS Grid (Macro layout) */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: 1fr;            /* mobile: single column */
+      gap: 1.25rem;
+    }
+
+    .card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      box-shadow: var(--shadow);
+      transition: transform .2s, box-shadow .2s;
+    }
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 32px rgba(10,22,40,.12);
+    }
+    .card-icon {
+      width: 48px; height: 48px;
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: 1rem;
+      font-size: 1.4rem;
+    }
+    .card h3 {
+      font-family: 'Syne', sans-serif;
+      font-size: var(--text-h3);
+      font-weight: 700;
+      color: var(--navy);
+      margin-bottom: 0.5rem;
+    }
+    .card p { color: var(--muted); font-size: 0.9rem; }
+
+    /* ── ABOUT / TWO-COL SECTION ── */
+    .about-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 2rem;
+    }
+    .about-visual {
+      background: linear-gradient(135deg, #eff6ff, #e0f2fe);
+      border-radius: var(--radius);
+      min-height: 240px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+      order: -1;
+    }
+    .about-visual .visual-inner {
+      text-align: center;
+      padding: 2rem;
+    }
+    .screen-stack {
+      position: relative;
+      width: 140px;
+      margin: 0 auto 1rem;
+    }
+    .screen {
+      border-radius: 8px;
+      background: var(--white);
+      border: 2px solid var(--border);
+      box-shadow: var(--shadow);
+    }
+    .screen-desktop {
+      width: 140px; height: 90px;
+      padding: 8px;
+    }
+    .screen-mobile {
+      width: 50px; height: 80px;
+      padding: 6px;
+      position: absolute;
+      bottom: -10px; right: -18px;
+      border-color: var(--blue);
+    }
+    .screen-line {
+      height: 6px; border-radius: 3px;
+      background: var(--border);
+      margin-bottom: 5px;
+    }
+    .screen-line.accent { background: linear-gradient(90deg, var(--blue), var(--teal)); width: 60%; }
+
+    .checklist {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      margin-top: 1.5rem;
+    }
+    .checklist li {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.75rem;
+      font-size: 0.9rem;
+    }
+    .checklist li::before {
+      content: '✓';
+      flex-shrink: 0;
+      width: 22px; height: 22px;
+      background: rgba(37,99,235,.1);
+      color: var(--blue);
+      font-size: 0.75rem;
+      font-weight: 700;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 1px;
+    }
+
+    /* ── BLOG / ARTICLES ── */
+    .blog-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.25rem;
+    }
+    .article-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      transition: transform .2s, box-shadow .2s;
+    }
+    .article-card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow);
+    }
+    .article-thumb {
+      height: 160px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.5rem;
+    }
+    .article-body { padding: 1.25rem; }
+    .article-tag {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      color: var(--blue);
+      background: rgba(37,99,235,.08);
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      margin-bottom: 0.6rem;
+    }
+    .article-body h3 {
+      font-family: 'Syne', sans-serif;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--navy);
+      margin-bottom: 0.4rem;
+    }
+    .article-body p { font-size: 0.85rem; color: var(--muted); }
+    .article-meta {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-top: 1rem;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .article-meta span { display: flex; align-items: center; gap: 0.3rem; }
+
+    /* ── CTA BANNER ── */
+    .cta-banner {
+      background: linear-gradient(135deg, var(--navy) 0%, #1e3a6e 100%);
+      color: var(--white);
+      text-align: center;
+      padding: 4rem 1.25rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .cta-banner::before {
+      content: '';
+      position: absolute;
+      width: 400px; height: 400px;
+      border-radius: 50%;
+      background: rgba(6,182,212,.15);
+      top: -120px; left: 50%;
+      transform: translateX(-50%);
+    }
+    .cta-banner h2 {
+      font-family: 'Syne', sans-serif;
+      font-size: var(--text-h2);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.85rem;
+      position: relative;
+    }
+    .cta-banner p {
+      color: #94a3b8;
+      max-width: 46ch;
+      margin: 0 auto 2rem;
+      position: relative;
+    }
+    .btn-white {
+      background: var(--white);
+      color: var(--navy);
+      border-color: var(--white);
+    }
+    .btn-white:hover { background: var(--surface); }
+
+    /* ── FOOTER ── */
+    footer {
+      background: var(--navy);
+      color: #94a3b8;
+      padding: 3rem 1.25rem 2rem;
+    }
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 2rem;
+      margin-bottom: 2.5rem;
+    }
+    .footer-brand .logo { color: var(--white); margin-bottom: 0.75rem; }
+    .footer-brand p { font-size: 0.875rem; max-width: 30ch; }
+
+    .footer-col h4 {
+      color: var(--white);
+      font-family: 'Syne', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 700;
+      margin-bottom: 0.85rem;
+    }
+    .footer-col ul { list-style: none; display: flex; flex-direction: column; gap: 0.5rem; }
+    .footer-col a {
+      font-size: 0.875rem;
+      color: #94a3b8;
+      transition: color .18s;
+      min-height: var(--touch);          /* ✅ accessible touch target on footer links */
+      display: flex;
+      align-items: center;
+    }
+    .footer-col a:hover { color: var(--white); }
+
+    .footer-bottom {
+      border-top: 1px solid rgba(255,255,255,.08);
+      padding-top: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      font-size: 0.8rem;
+      text-align: center;
+    }
+
+    /* ============================================================
+       ✅ CHECKLIST: CSS MEDIA QUERIES — TABLET (≥ 640px)
+    ============================================================ */
+    @media (min-width: 640px) {
+      .stats-bar {
+        flex-direction: row;
+        justify-content: space-around;
+        flex-wrap: wrap;
+        gap: 1.5rem;
+      }
+
+      .hero-actions {
+        flex-direction: row;
+        justify-content: center;
+      }
+
+      /* 2-col cards grid at tablet */
+      .cards-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .blog-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .footer-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    /* ============================================================
+       ✅ CHECKLIST: CSS MEDIA QUERIES — DESKTOP (≥ 768px)
+    ============================================================ */
+    @media (min-width: 768px) {
+      .nav-wrapper { padding: 0 2.5rem; }
+
+      /* Show desktop nav, hide hamburger */
+      .nav-links {
+        display: flex;
+        align-items: center;
+        gap: 0.25rem;
+        list-style: none;
+      }
+      .nav-links a {
+        display: flex;
+        align-items: center;
+        min-height: var(--touch);
+        padding: 0 0.85rem;
+        border-radius: 8px;
+        font-size: 0.9rem;
+        font-weight: 500;
+        color: var(--slate);
+        transition: background .18s, color .18s;
+      }
+      .nav-links a:hover { background: var(--surface); color: var(--blue); }
+      .nav-links .btn { min-height: var(--touch); }
+      .menu-btn { display: none; }
+
+      .hero { padding: 6rem 2.5rem 5rem; }
+      .section { padding: 5rem 2.5rem; }
+
+      /* ✅ Architectural Harmony: Grid for layout + Flexbox for components */
+      .about-grid {
+        grid-template-columns: 1fr 1fr;
+        align-items: center;
+      }
+      .about-visual { order: 0; min-height: 320px; }
+
+      .footer-grid {
+        grid-template-columns: 2fr 1fr 1fr 1fr;
+      }
+      .footer-bottom { flex-direction: row; justify-content: space-between; }
+    }
+
+    /* ============================================================
+       ✅ CHECKLIST: CSS MEDIA QUERIES — WIDE (≥ 1024px)
+    ============================================================ */
+    @media (min-width: 1024px) {
+      .nav-wrapper  { padding: 0 4rem; }
+      .hero         { padding: 7rem 4rem 6rem; }
+      .section      { padding: 6rem 4rem; max-width: 1280px; margin: 0 auto; }
+      .stats-bar    { padding: 3rem 4rem; }
+      .cta-banner   { padding: 5rem 4rem; }
+      footer        { padding: 4rem 4rem 2rem; }
+
+      /* ✅ CSS Grid auto-fit (from PDF slide 11) */
+      .cards-grid {
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      }
+
+      .blog-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    /* ============================================================
+       ✅ CHECKLIST: Accessibility — prefers-reduced-motion
+    ============================================================ */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- ============================================================
+       HEADER + NAV
+  ============================================================ -->
+  <header>
+    <div class="nav-wrapper">
+      <a href="#" class="logo">Tech<span>Space</span></a>
+
+      <!-- Desktop nav -->
+      <ul class="nav-links" role="list">
+        <li><a href="#features">Features</a></li>
+        <li><a href="#about">About</a></li>
+        <li><a href="#blog">Blog</a></li>
+        <li><a href="#contact" class="btn btn-primary">Get Started</a></li>
+      </ul>
+
+      <!-- ✅ CHECKLIST: Hamburger trigger — Popover API, zero JS -->
+      <button
+        class="menu-btn"
+        popovertarget="mobile-nav"
+        aria-label="Open navigation menu"
+        aria-haspopup="true"
+      >
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <line x1="3" y1="6"  x2="21" y2="6"/>
+          <line x1="3" y1="12" x2="21" y2="12"/>
+          <line x1="3" y1="18" x2="21" y2="18"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- ✅ CHECKLIST: Popover mobile nav drawer -->
+  <nav id="mobile-nav" popover role="dialog" aria-label="Mobile navigation">
+    <div class="mobile-nav-header">
+      <span class="logo">Tech<span>Space</span></span>
+      <button
+        class="close-btn"
+        popovertarget="mobile-nav"
+        popovertargetaction="hide"
+        aria-label="Close navigation menu"
+      >
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <line x1="18" y1="6"  x2="6"  y2="18"/>
+          <line x1="6"  y1="6"  x2="18" y2="18"/>
+        </svg>
+      </button>
+    </div>
+    <a href="#features" popovertarget="mobile-nav" popovertargetaction="hide">Features</a>
+    <a href="#about"    popovertarget="mobile-nav" popovertargetaction="hide">About</a>
+    <a href="#blog"     popovertarget="mobile-nav" popovertargetaction="hide">Blog</a>
+    <div class="mobile-cta">
+      <a href="#contact" class="btn btn-primary" style="width:100%; justify-content:center;">Get Started</a>
+    </div>
+  </nav>
+
+  <!-- ============================================================
+       HERO
+  ============================================================ -->
+  <main>
+    <section class="hero" aria-labelledby="hero-heading">
+      <span class="hero-eyebrow">Responsive by Design</span>
+      <h1 id="hero-heading">Build Layouts That <em>Flow</em> on Every Screen</h1>
+      <p class="hero-sub">
+        Master CSS Grid, Flexbox, and Media Queries to create fluid web experiences
+        that look polished on any device — from a 320 px phone to a 4K monitor.
+      </p>
+      <div class="hero-actions">
+        <a href="#features" class="btn btn-primary">Explore Features</a>
+        <a href="#about"    class="btn btn-outline">Learn More</a>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         STATS BAR
+    ============================================================ -->
+    <div class="stats-bar" role="region" aria-label="Key statistics">
+      <div class="stat-item">
+        <strong>62.7%</strong>
+        <span>Mobile web traffic globally</span>
+      </div>
+      <div class="stat-item">
+        <strong>3</strong>
+        <span>Core breakpoints: Mobile → Tablet → Desktop</span>
+      </div>
+      <div class="stat-item">
+        <strong>44px</strong>
+        <span>Minimum accessible touch target</span>
+      </div>
+      <div class="stat-item">
+        <strong>500%</strong>
+        <span>Max zoom WCAG requires support for</span>
+      </div>
+    </div>
+
+    <!-- ============================================================
+         FEATURES — CSS Grid cards
+    ============================================================ -->
+    <section class="section" id="features" aria-labelledby="features-heading">
+      <p class="section-label">Core Concepts</p>
+      <h2 class="section-title" id="features-heading">The Responsive Toolkit</h2>
+      <p class="section-sub">
+        Six techniques that every professional frontend developer uses to ship
+        layouts that adapt gracefully across all screen sizes.
+      </p>
+
+      <!-- ✅ CHECKLIST: CSS Grid (Macro layout) -->
+      <div class="cards-grid" role="list">
+
+        <article class="card" role="listitem">
+          <div class="card-icon" style="background:rgba(37,99,235,.1);">📐</div>
+          <h3>Viewport Meta Tag</h3>
+          <p>Tells mobile browsers to use the real device width instead of a simulated 980 px viewport — the essential first line of every responsive project.</p>
+        </article>
+
+        <article class="card" role="listitem">
+          <div class="card-icon" style="background:rgba(6,182,212,.1);">📱</div>
+          <h3>Mobile-First CSS</h3>
+          <p>Start with base styles that work perfectly at the smallest size, then layer complexity with <code>min-width</code> media queries as space increases.</p>
+        </article>
+
+        <article class="card" role="listitem">
+          <div class="card-icon" style="background:rgba(99,102,241,.1);">🏠</div>
+          <h3>CSS Grid — The House</h3>
+          <p>Two-dimensional layout architect. Use <code>auto-fit</code> with <code>minmax()</code> to build page-level structure that reflows automatically.</p>
+        </article>
+
+        <article class="card" role="listitem">
+          <div class="card-icon" style="background:rgba(16,185,129,.1);">♟️</div>
+          <h3>Flexbox — The Furniture</h3>
+          <p>One-dimensional specialist. Perfect for aligning items inside cards, nav bars, and any component that flows in a single axis.</p>
+        </article>
+
+        <article class="card" role="listitem">
+          <div class="card-icon" style="background:rgba(245,158,11,.1);">🔡</div>
+          <h3>Fluid Typography</h3>
+          <p>Use <code>clamp(min, ideal, max)</code> so font sizes scale smoothly with the viewport — no abrupt jumps at breakpoints.</p>
+        </article>
+
+        <article class="card" role="listitem">
+          <div class="card-icon" style="background:rgba(239,68,68,.1);">☰</div>
+          <h3>Popover Navigation</h3>
+          <p>The modern Popover API delivers a hamburger-style mobile drawer with a dimmed backdrop and smooth animation — zero JavaScript required.</p>
+        </article>
+
+      </div>
+    </section>
+
+    <!-- ============================================================
+         ABOUT — Two-column (Grid + Flexbox harmony)
+    ============================================================ -->
+    <section class="section" id="about" style="background:var(--surface);" aria-labelledby="about-heading">
+      <div class="about-grid">
+
+        <!-- Visual -->
+        <div class="about-visual" aria-hidden="true">
+          <div class="visual-inner">
+            <div class="screen-stack">
+              <div class="screen screen-desktop">
+                <div class="screen-line accent"></div>
+                <div class="screen-line"></div>
+                <div class="screen-line" style="width:80%"></div>
+                <div class="screen-line" style="width:50%"></div>
+              </div>
+              <div class="screen screen-mobile">
+                <div class="screen-line accent" style="width:100%"></div>
+                <div class="screen-line"></div>
+                <div class="screen-line"></div>
+              </div>
+            </div>
+            <p style="font-size:.8rem; color:var(--muted); margin-top:1.25rem; font-weight:500;">
+              Grid for layout · Flexbox for components
+            </p>
+          </div>
+        </div>
+
+        <!-- ✅ CHECKLIST: Flexbox (Micro layout) inside content column -->
+        <div>
+          <p class="section-label">Architecture</p>
+          <h2 class="section-title" id="about-heading">Breakpoints Are Bridges, Not Fences</h2>
+          <p class="section-sub" style="margin-bottom:0;">
+            Design around where your content actually breaks, not around
+            specific device models. The goal is a layout that looks intentional at every width.
+          </p>
+          <ul class="checklist">
+            <li>Viewport meta tag sets the real device width as the canvas</li>
+            <li>Mobile-First base CSS keeps the default styles lean and fast</li>
+            <li>Grid handles the macro page structure (header, sidebar, main, footer)</li>
+            <li>Flexbox handles micro-alignment inside each component</li>
+            <li>Fluid units — <code>%</code>, <code>rem</code>, <code>vw</code> — keep spacing proportional</li>
+            <li>Touch targets stay ≥ 44 × 44 px for accessible interaction</li>
+          </ul>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ============================================================
+         BLOG — 3-column responsive grid
+    ============================================================ -->
+    <section class="section" id="blog" aria-labelledby="blog-heading">
+      <p class="section-label">Learning Resources</p>
+      <h2 class="section-title" id="blog-heading">Deep Dives Worth Reading</h2>
+      <p class="section-sub">
+        Carefully chosen articles to help you build the mental models behind
+        modern responsive design.
+      </p>
+
+      <div class="blog-grid">
+
+        <article class="article-card">
+          <div class="article-thumb" style="background:linear-gradient(135deg,#eff6ff,#dbeafe);">🌊</div>
+          <div class="article-body">
+            <span class="article-tag">CSS Grid</span>
+            <h3>Content is Like Water</h3>
+            <p>Why fluid layouts beat fixed-width designs, and how to think in percentages instead of pixels from day one.</p>
+            <div class="article-meta">
+              <span>📖 5 min read</span>
+              <span>·</span>
+              <span>Beginner</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="article-card">
+          <div class="article-thumb" style="background:linear-gradient(135deg,#f0fdf4,#dcfce7);">♟️</div>
+          <div class="article-body">
+            <span class="article-tag">Flexbox</span>
+            <h3>Grid vs Flexbox: When to Use What</h3>
+            <p>The rook moves in one direction; the queen moves in all. Learn when to reach for each layout tool and when to combine them.</p>
+            <div class="article-meta">
+              <span>📖 7 min read</span>
+              <span>·</span>
+              <span>Intermediate</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="article-card">
+          <div class="article-thumb" style="background:linear-gradient(135deg,#fefce8,#fef08a);">🔡</div>
+          <div class="article-body">
+            <span class="article-tag">Typography</span>
+            <h3>Fluid Type with clamp()</h3>
+            <p>Replace stepped media-query font sizes with a single <code>clamp()</code> declaration that scales perfectly across any viewport.</p>
+            <div class="article-meta">
+              <span>📖 4 min read</span>
+              <span>·</span>
+              <span>Intermediate</span>
+            </div>
+          </div>
+        </article>
+
+      </div>
+    </section>
+
+    <!-- ============================================================
+         CTA BANNER
+    ============================================================ -->
+    <section class="cta-banner" id="contact" aria-labelledby="cta-heading">
+      <h2 id="cta-heading">Ready to Set Your First Breakpoint?</h2>
+      <p>Start building the responsive layout project today and earn your badge at DecodeLabs.</p>
+      <a href="#" class="btn btn-white">Start Project 2</a>
+    </section>
+  </main>
+
+  <!-- ============================================================
+       FOOTER — CSS Grid layout
+  ============================================================ -->
+  <footer>
+    <div class="footer-grid">
+
+      <div class="footer-brand">
+        <div class="logo">Tech<span style="color:var(--teal);">Space</span></div>
+        <p>A DecodeLabs Industrial Training project demonstrating modern responsive web layout techniques.</p>
+      </div>
+
+      <div class="footer-col">
+        <h4>Project</h4>
+        <ul>
+          <li><a href="#features">Features</a></li>
+          <li><a href="#about">Architecture</a></li>
+          <li><a href="#blog">Blog</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4>Resources</h4>
+        <ul>
+          <li><a href="https://developer.mozilla.org" target="_blank" rel="noopener">MDN Web Docs</a></li>
+          <li><a href="https://css-tricks.com"         target="_blank" rel="noopener">CSS-Tricks</a></li>
+          <li><a href="https://caniuse.com"            target="_blank" rel="noopener">CanIUse.com</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4>DecodeLabs</h4>
+        <ul>
+          <li><a href="mailto:decodelabs.tech@gmail.com">decodelabs.tech@gmail.com</a></li>
+          <li><a href="https://www.decodelabs.tech" target="_blank" rel="noopener">www.decodelabs.tech</a></li>
+          <li><a href="tel:+918933006408">+91 89330 06408</a></li>
+        </ul>
+      </div>
+
+    </div>
+
+    <div class="footer-bottom">
+      <span>© 2026 TechSpace · DecodeLabs Batch 2026</span>
+      <span>Built with CSS Grid · Flexbox · Media Queries</span>
+    </div>
+  </footer>
+
+</body>
+</html>
